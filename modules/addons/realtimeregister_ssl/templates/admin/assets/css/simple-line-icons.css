@@ -1,8 +1,7 @@
 /* http://graphicburger.com/simple-line-icons-webfont/ */
 @font-face {
   font-family: 'Simple-Line-Icons';
-  src: url("../fonts/Simple-Line-Icons.eot");
-  src: url("../fonts/Simple-Line-Icons.eot?#iefix") format("embedded-opentype"), url("../fonts/Simple-Line-Icons.woff") format("woff"), url("../fonts/Simple-Line-Icons.ttf") format("truetype"), url("../fonts/Simple-Line-Icons.svg#Simple-Line-Icons") format("svg");
+  src: url("../fonts/Simple-Line-Icons.woff") format("woff");
   font-weight: normal;
   font-style: normal; }
 .addon-wrapper {
@@ -13,11 +12,6 @@
   you can use the generic selector below, but it's slower:
   [class*="icon-"] {
   */ }
-  @media screen and (-webkit-min-device-pixel-ratio: 0) {
-    @font-face {
-      .addon-wrapper {
-        font-family: 'Simple-Line-Icons';
-        src: url("fonts/Simple-Line-Icons.svg#Simple-Line-Icons") format("svg"); } } }
   .addon-wrapper [data-icon]:before {
     font-family: 'Simple-Line-Icons' !important;
     content: attr(data-icon);

@@ -1,102 +1,15 @@
 <div class="addon-wrapper body" data-target=".body" data-spy="scroll" data-twttr-rendered="true">
-    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,300,600&subset=all" rel="stylesheet" type="text/css"/> 
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/font-awesome.css" />
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/simple-line-icons.css" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/bootstrap.css" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/uniform.default.css" rel="stylesheet">
-
+    {* jQuery, Bootstrap and Font Awesome are provided by the active WHMCS client area theme *}
     <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/jquery.dataTables.css" />
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/select2.css" />
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/onoffswitch.css" />
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/jquery-ui.min.css" />
-
-    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/addon-style.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{$assetsURL}/css/addon-style.css" />
     <script type="text/javascript" src="{$assetsURL}/js/addonLibs.js"></script>
-    <script type="text/javascript" src="{$assetsURL}/js/bootstrap.js"></script>
     <script type="text/javascript" src="{$assetsURL}/js/jquery.dataTables.js"></script>
     <script type="text/javascript" src="{$assetsURL}/js/dataTables.bootstrap.js"></script>
-    <script type="text/javascript" src="{$assetsURL}/js/select2.min.js"></script>
-    <script type="text/javascript" src="{$assetsURL}/js/bootstrap-hover-dropdown.min.js"></script>
-    <script type="text/javascript" src="{$assetsURL}/js/jquery-ui.min.js"></script>
-    <script src="{$assetsURL}/js/validator.js" type="text/javascript"></script>
     <script type="text/javascript">
         JSONParser.create('{$JSONCurrentUrl}');
     </script>
 
     <div class="full-screen-module-container">
-        <div style="display: none;">  
-            <div class="top-menu">
-                <div class="page-container" >
-                    <div class="nav-menu">
-                        <ul class="nav navbar-nav">
-                            {foreach from=$menu key=catName item=category}
-                                {if $category.submenu}
-                                    <li class="menu-dropdown">
-                                        {if $category.disableLink}
-                                            <a href="#"  data-hover="dropdown" data-close-others="true" >
-                                            {if $category.icon}<i class="{$category.icon}"></i>{/if}
-                                            {if $category.label}
-                                                {$subpage.label} 
-                                            {else}
-                                                <span class="addon-pages-label">{$ADDONLANG->T('pagesLabels','label' , $catName)}</span>
-                                            {/if}
-                                            <i class="fa fa-angle-down dropdown-angle"></i>
-                                            </a>
-                                        {else}   
-                                            <a href="{$category.url}" data-hover="dropdown" data-close-others="true">
-                                            {if $category.icon}<i class="{$category.icon}"></i>{/if}
-                                            {if $category.label}
-                                                {$subpage.label}
-                                            {else}
-                                                <span class="addon-pages-label">{$ADDONLANG->T('pagesLabels','label', $catName)}</span>
-                                            {/if}
-                                            <i class="fa fa-angle-down dropdown-angle"></i>
-                                            </a>
-                                        {/if}
-                                        <ul class="dropdown-menu pull-left">
-                                            {foreach from=$category.submenu key=subCatName item=subCategory}
-                                                <li>
-                                                    {if $subCategory.externalUrl}
-                                                        <a href="{$subCategory.externalUrl}" target="_blank">
-                                                        {if $subCategory.icon}<i class="{$subCategory.icon}"></i>{/if} 
-                                                        {if $subCategory.label}
-                                                            {$subCategory.label}
-                                                        {else}
-                                                            {$ADDONLANG->T('pagesLabels',$catName,$subCatName)}
-                                                        {/if}
-                                                        </a>
-                                                    {else}
-                                                        <a href="{$subCategory.url}">
-                                                        {if $subCategory.icon}<i class="{$subCategory.icon}"></i>{/if} 
-                                                        {if $subCategory.label}
-                                                            {$subCategory.label}
-                                                        {else}
-                                                            {$ADDONLANG->T('pagesLabels',$catName,$subCatName)}
-                                                        {/if}
-                                                    </a>
-                                                    {/if}
-                                                </li>
-                                            {/foreach}
-                                        </ul>
-                                    </li>
-                                {else}
-                                    <li>
-                                        <a href="{if $category.externalUrl}{$category.externalUrl}{else}{$category.url}{/if}" {if $catName ==$currentPageName}class="active"{/if} {if $category.externalUrl}target="_blank"{/if}>
-                                            {if $category.icon}<i class="{$category.icon}"></i>{/if} 
-                                            {if $category.label}
-                                                <span>{$subpage.label}</span>
-                                            {else}
-                                                <span>{$ADDONLANG->T('pagesLabels', 'label', $catName)}</span>
-                                            {/if}
-                                        </a>
-                                    </li>
-                                {/if}
-                            {/foreach}
-                        </ul>
-                    </div> 
-                </div>
-            </div>
-        </div>
         <div class="clearfix"></div>              
         <div class="page-container">
             <div class="row-fluid" id="AddonAlerts">

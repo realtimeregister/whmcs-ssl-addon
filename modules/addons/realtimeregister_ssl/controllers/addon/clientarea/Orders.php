@@ -19,7 +19,7 @@ class Orders extends main\addonLibs\process\AbstractController
             $this->type = $_REQUEST['type'];
 
         $vars['orderType'] = $this->type;
-        $vars['assetsURL'] = main\Server::I()->getAssetsURL();
+        $vars['assetsURL'] = main\Addon::I()->getAssetsURL();
         $vars['pageTitle'] = main\addonLibs\Lang::getInstance()->absoluteT(
             'addonCA',
             'sslSummaryOrdersPage',

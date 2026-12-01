@@ -27,6 +27,9 @@ require_once __DIR__ . DS . 'Loader.php';
 new Loader();
 AddonModule\RealtimeRegisterSsl\Server::I();
 
+// realtimeregister_ssl_ClientArea is shared with the addon module, see clientareaDispatcher.php
+require_once __DIR__ . DS . '..' . DS . '..' . DS . 'addons' . DS . 'realtimeregister_ssl' . DS . 'clientareaDispatcher.php';
+
 if (!defined("WHMCS")) {
     die("This file cannot be accessed directly");
 }
@@ -156,17 +159,6 @@ function realtimeregister_ssl_ClientAreaCustomContactDetails($params)
 {
     $clientReissueCertificate = new ClientContactDetails($params, $_POST, $_GET);
     return $clientReissueCertificate->run();
-}
-
-function realtimeregister_ssl_ClientArea(array $params)
-{
-    if (!empty($_REQUEST['json'])) {
-        header('Content-Type: text/plain');
-        echo AddonModule\RealtimeRegisterSsl\Server::getJSONClientAreaPage($params, $_REQUEST);
-        die();
-    }
-    
-    return Server::getHTMLClientAreaPage($params, $_REQUEST);
 }
 
 function realtimeregister_ssl_ClientAreaCustomButtonArray()
