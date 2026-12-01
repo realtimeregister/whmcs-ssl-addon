@@ -19,7 +19,7 @@ class Orders extends main\addonLibs\process\AbstractController
             $this->type = $_REQUEST['type'];
 
         $vars['orderType'] = $this->type;
-        $vars['assetsURL'] = main\Server::I()->getAssetsURL();
+        $vars['assetsURL'] = main\Addon::I()->getAssetsURL();
         $vars['pageTitle'] = main\addonLibs\Lang::getInstance()->absoluteT(
             'addonCA',
             'sslSummaryOrdersPage',
@@ -75,7 +75,12 @@ class Orders extends main\addonLibs\process\AbstractController
         $row[0] = '<form class="hidden" name="redirectToService" action="clientarea.php?action=productdetails&id='
             . $order->getID() . '"  method="POST"></form><strong>' . $order->product()->getName() . '</strong>';
         if ($order->getDomain() != NULL) {
-            $row[0] .= '<br /><a href="' . $order->getDomain() . ' target="_blank">' . $order->getDomain() . '</a>';
+            $domain = htmlspecialchars($order->getDomain(), ENT_QUOTES);
+            // Wildcard certificates (*.example.com) link to the base domain
+            $url = 'https://' . htmlspecialchars(preg_replace('/^\*\./', '', $order->getDomain()), ENT_QUOTES);
+            // stopPropagation keeps the row click handler (redirect to the service) from firing as well
+            $row[0] .= '<br /><a href="' . $url . '" target="_blank" rel="noopener noreferrer"'
+                . ' onclick="event.stopPropagation();">' . $domain . '</a>';
         }
         // Pricing column
         $amount = ($order->billingcycle() == "One Time" ? $order->getFirstPaymentAmount() : $order->getAmount());
