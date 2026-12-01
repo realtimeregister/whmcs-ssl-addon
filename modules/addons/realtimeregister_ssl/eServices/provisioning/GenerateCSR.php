@@ -108,7 +108,7 @@ class GenerateCSR
                 $this->savePrivateKeyToDatabase($serviceid, $pKeyOut);
             }
 
-            $csr = openssl_csr_new($dn, $privKey);
+            $csr = openssl_csr_new($dn, $privKey, ['digest_alg' => 'sha256']);
 
             if (!$csr) {
                 throw new Exception('csrCodeGeneraterFailed');
