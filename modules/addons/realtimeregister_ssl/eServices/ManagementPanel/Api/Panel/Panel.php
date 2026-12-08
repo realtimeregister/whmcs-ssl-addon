@@ -12,12 +12,12 @@ class Panel
 
     public $instance;
 
-    public function __construct($domain, $sid = null)
+    public function __construct($domain, int $clientId, $sid = null)
     {
-        $this->params = $this->getPanelData($domain, $sid);
+        $this->params = $this->getPanelData($domain, $clientId, $sid);
     }
 
-    public static function getPanelData($domain, $sid = null)
+    public static function getPanelData($domain, int $clientId, $sid = null)
     {
         $result = Capsule::table('tblhosting AS hosting')
             ->join('tblservers AS server', function ($join) {
@@ -30,7 +30,11 @@ class Panel
                     return $query->where('hosting.domain', $domain);
                 }
             })
-            ->where([['hosting.server', '>', 0], ['hosting.domainstatus', '=', 'Active']])
+            ->where([
+                ['hosting.userid', '=', $clientId],
+                ['hosting.server', '>', 0],
+                ['hosting.domainstatus', '=', 'Active'],
+            ])
             ->first([
                 'hosting.domain',
                 'hosting.domainstatus',

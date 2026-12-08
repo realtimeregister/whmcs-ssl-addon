@@ -47,8 +47,12 @@ jQuery(document).ready(function () {
         }
     });
     
-    $('#addon-data-list').on('click', ' tr', function(){
-        $(this).find('form[name="redirectToService"]').submit(); 
+    $('#addon-data-list').on('click', 'tr', function (e) {
+        // Let links inside the row (e.g. the domain) open normally instead of redirecting to the service
+        if ($(e.target).closest('a').length) {
+            return;
+        }
+        $(this).find('form[name="redirectToService"]').submit();
     });
 });
 

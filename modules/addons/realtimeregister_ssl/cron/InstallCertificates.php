@@ -76,7 +76,7 @@ class InstallCertificates extends BaseTask
         $caBundle = $details['ca'];
         $key = decrypt($details['private_key']);
 
-        $panelData = $this->getPanelData($details['domain']);
+        $panelData = $this->getPanelData($details['domain'], (int)$order->client_id);
         if (!$panelData) {
             return;
         }

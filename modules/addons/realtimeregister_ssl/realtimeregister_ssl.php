@@ -7,6 +7,9 @@ if (!defined('DS')) {
 require_once __DIR__ . DS . 'Loader.php';
 new \AddonModule\RealtimeRegisterSsl\Loader();
 
+// realtimeregister_ssl_clientarea is shared with the server module, see clientareaDispatcher.php
+require_once __DIR__ . DS . 'clientareaDispatcher.php';
+
 
 function realtimeregister_ssl_config(){
     return AddonModule\RealtimeRegisterSsl\Addon::config();

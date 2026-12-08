@@ -155,7 +155,7 @@ class home extends AbstractController
                     $certificateDetails = (array)$sslService->configdata;
 
                     if (!empty($certificateDetails['crt'])) {
-                        $panelData = $this->getPanelData($certificateDetails['domain']);
+                        $panelData = $this->getPanelData($certificateDetails['domain'], (int)$sslService->userid);
                         if ($panelData && in_array($sslService->status, SSL::ACTIONS_AVAILABLE)) {
                             $vars['btnInstallCrt'] = true;
                         }

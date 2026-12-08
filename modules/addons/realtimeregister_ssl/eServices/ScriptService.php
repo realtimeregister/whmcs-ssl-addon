@@ -15,7 +15,6 @@ class ScriptService
     public const ORDER_TYPE_FILL = 'scripts/orderTypeFill';
     public const OPTION_ERROR = 'scripts/configOptionsError';
     public const STEP_ONE_BASE = 'scripts/stepOneBase';
-    public const ORDER_TYPE = 'scripts/orderType';
     public const GENERATE_CSR_MODAL = 'scripts/generateCsrModal';
     public const CSR_MODAL = 'scripts/csrModal';
     public const PRE_ORDER_FILL = 'scripts/preOrderFill';
@@ -40,14 +39,6 @@ class ScriptService
             ]
         );
     }
-    public static function getOrderTypeScript($orderTypes, $fillVarsJSON)
-    {
-        return TemplateService::buildTemplate(self::ORDER_TYPE,[
-            'fillVars' => addslashes($fillVarsJSON),
-            'orderTypes' => json_encode($orderTypes)
-        ]);
-    }
-
     public static function getGenerateCsrModalScript(
         $serviceId,
         $fillVarsJSON,

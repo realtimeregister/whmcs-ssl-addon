@@ -1,0 +1,7 @@
+# Keep development-only files out of `git archive` / GitHub "Source code" downloads
+/.github                                                   export-ignore
+/.gitattributes                                            export-ignore
+/.gitignore                                                export-ignore
+/modules/addons/realtimeregister_ssl/tests                 export-ignore
+/modules/addons/realtimeregister_ssl/phpunit.xml.dist      export-ignore
+/modules/addons/realtimeregister_ssl/phpcs.xml.dist        export-ignore
