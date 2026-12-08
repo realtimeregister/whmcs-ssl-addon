@@ -168,7 +168,7 @@ trait SSLUtils
         $success = true;
         foreach ($dcvEntries as $dcvEntry) {
             try {
-                $panelData = $this->getPanelData($dcvEntry['commonName']);
+                $panelData = $this->getPanelData($dcvEntry['commonName'], $clientId);
                 if (!$panelData) {
                     $success = false;
                     continue;
@@ -305,7 +305,7 @@ trait SSLUtils
         if (!$details['domain']) {
             return ['success' => 0];
         }
-        $panelData = $this->getPanelData($details['domain']);
+        $panelData = $this->getPanelData($details['domain'], (int)$sslService->userid);
         if (!$panelData) {
             return ['success' => 0, 'message' => 'Something went wrong, contact support'];
         }
@@ -332,11 +332,11 @@ trait SSLUtils
         return ['success' => 1, 'message' => Lang::getInstance()->T('The certificate has been installed correctly')];
     }
 
-    public function getPanelData(string $commonName): array
+    public function getPanelData(string $commonName, int $clientId): array
     {
         $domain = $this->normalizeDomain($commonName);
         while (str_contains($domain, '.')) {
-            $panel = Panel::getPanelData($domain);
+            $panel = Panel::getPanelData($domain, $clientId);
             if ($panel) {
                 return ['panel' => $panel, 'commonName' => $domain];
             }
