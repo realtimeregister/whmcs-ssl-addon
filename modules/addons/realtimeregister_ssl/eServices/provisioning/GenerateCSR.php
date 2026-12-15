@@ -93,20 +93,7 @@ class GenerateCSR
         ]);
 
         if ($privKey) {
-            $serviceid = $this->params['serviceid'];
-            if ($serviceid == null) {
-                $serviceid = $this->post['serviceID'];
-            }
-
-            $saveToDatabase = true;
-            if (isset($this->post['doNotSaveToDatabase']) && $this->post['doNotSaveToDatabase']) {
-                $saveToDatabase = false;
-            }
-
             openssl_pkey_export($privKey, $pKeyOut);
-            if ($saveToDatabase) {
-                $this->savePrivateKeyToDatabase($serviceid, $pKeyOut);
-            }
 
             $csr = openssl_csr_new($dn, $privKey, ['digest_alg' => 'sha256']);
 

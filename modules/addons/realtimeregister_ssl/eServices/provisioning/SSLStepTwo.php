@@ -30,10 +30,12 @@ class SSLStepTwo
     public function __construct($params)
     {
         $this->p = $params;
-        $service = (new Service($this->p['serviceid']));
+        $service = isset($this->p['serviceid'])
+            ? new Service($this->p['serviceid'])
+            : null;
         $this->pid = $params['productId'] ?: $service->productID;
         if (!$params[ConfigOptions::API_PRODUCT_ID]) {
-            if (!$service->productID) {
+            if (!$service?->productID) {
                 throw new Exception('No product name and product ID present');
             }
             $product = new Product($service->productID);
@@ -121,7 +123,7 @@ class SSLStepTwo
         $this->validateSansDomains();
         $this->validateSansDomainsWildcard();
 
-        if (isset($this->p['privateKey']) && $this->p['privateKey'] != null) {
+        if (!empty($this->p['serviceid']) && isset($this->p['privateKey']) && $this->p['privateKey'] != null) {
             $privKey = decrypt($this->p['privateKey']);
             $generateSCR = new GenerateCSR($this->p, $_POST);
             $generateSCR->savePrivateKeyToDatabase($this->p['serviceid'], $privKey);
