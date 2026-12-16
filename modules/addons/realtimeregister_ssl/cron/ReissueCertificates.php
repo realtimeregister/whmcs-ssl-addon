@@ -135,8 +135,6 @@ class ReissueCertificates extends BaseTask
                 'localityName' => $configData->city,
                 'organizationName' => $configData->orgname,
                 'emailAddress' => $configData->email,
-                'serviceID' => $serviceId,
-                'doNotSaveToDatabase' => true
             ];
             $params = ['serviceid' => $serviceId];
             

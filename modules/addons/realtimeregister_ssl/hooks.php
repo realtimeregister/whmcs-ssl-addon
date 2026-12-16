@@ -87,6 +87,7 @@ add_hook("ClientAreaPage",1 ,function($vars) {
 
 add_hook('ShoppingCartValidateProductUpdate', 1, function($params) {
     if ($params['csr']) {
+        unset($params['serviceid']);
         new Loader();
         Server::I();
         $productId = $_SESSION['cart']['cartsummarypid'];
