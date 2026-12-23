@@ -4,6 +4,7 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Dns;
 
 use Exception;
 use AddonModule\RealtimeRegisterSsl\addonLibs\exceptions\DNSException;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\PanelTls;
 
 class Client
 {
@@ -59,8 +60,6 @@ class Client
         $this->options = [
             CURLOPT_URL => $this->url,
             CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_USERAGENT => $this->ua,
             CURLOPT_HEADER => true,
@@ -68,7 +67,7 @@ class Client
             CURLOPT_HTTPHEADER => [
                 $content ?: $this->params['contentType'],
             ],
-        ];
+        ] + PanelTls::curlOptions($this->params);
 
         $this->setAuth();
 

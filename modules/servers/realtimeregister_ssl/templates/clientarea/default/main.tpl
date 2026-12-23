@@ -1,6 +1,6 @@
 <div class="addon-module">
     <div id="addon-wrapper" class="module-container">
-        <div class="row" id="AddonAlerts">
+        <div class="row" id="AddonAlerts" style="overflow-wrap: anywhere;">
             {if $error}
                 <div class="alert alert-danger">
                     <button type="button" class="close" data-dismiss="alert"><span aria-hidden="true">&times;</span><span class="sr-only"></span></button>

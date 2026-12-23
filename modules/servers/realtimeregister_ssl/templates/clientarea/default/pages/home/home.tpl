@@ -1287,7 +1287,7 @@
                 </button>
                 <h4 class="modal-title"></h4>
             </div>
-            <div id='privateKeyError' style="display:none;" data-prototype="error">
+            <div id='privateKeyError' style="display:none; overflow-wrap: anywhere;" data-prototype="error">
                 <div class="alert alert-danger">
                     <button type="button" class="close" data-dismiss="alert"><span
                                 aria-hidden="true">&times;</span><span class="sr-only"></span></button>

@@ -6,6 +6,7 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Client;
 
 use GuzzleHttp\Exception\GuzzleException;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\Client\Debug;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\PanelTls;
 
 /**
  * Class Client
@@ -29,16 +30,10 @@ class Client extends AbstractClient
         $this->client = new \GuzzleHttp\Client([
             'base_uri' => $this->getBaseUrl(),
             'auth' => $this->getAuth(),
-            'defaults' => [
-                'verify' => !$this->ignoreSslVerify(),
-                'headers' => [
-                    'User-Agent' => $this->getUserAgent()
-                ]
-            ],
             'headers' => [
                 'User-Agent' => $this->getUserAgent()
             ],
-            'verify' => false
+            'verify' => PanelTls::shouldVerify($this->args)
         ]);
     }
 
