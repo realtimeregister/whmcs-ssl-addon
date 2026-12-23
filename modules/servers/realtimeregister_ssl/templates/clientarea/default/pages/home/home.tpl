@@ -1104,7 +1104,6 @@
                     showSuccessAlert(data.message);
                     $('#privateKeyError').hide();
                     $('#modalUploadPrivateKey').modal('hide');
-                    $('#installCertificate').find('.fa-spinner').remove();
                 } else if (privateKey) {
                     $('#privateKeyError').show();
                     $('#privateKeyError strong').html(data.message);
@@ -1113,6 +1112,7 @@
                     $('#AddonAlerts>div[data-prototype="error"] strong').html(data.message);
                 }
 
+                $('#installCertificate').find('.fa-spinner').remove();
                 $('#modalPrivateKeyForm').find('.fa-spinner').remove();
             }, false);
             {/literal}

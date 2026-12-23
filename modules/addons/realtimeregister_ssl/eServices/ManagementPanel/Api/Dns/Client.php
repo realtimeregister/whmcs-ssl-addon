@@ -4,6 +4,7 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Dns;
 
 use Exception;
 use AddonModule\RealtimeRegisterSsl\addonLibs\exceptions\DNSException;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\Client\LogSanitizer;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\PanelTls;
 
 class Client
@@ -117,7 +118,7 @@ class Client
         $info = curl_getinfo($curl);
 
         $this->http_code = $info['http_code'];
-        $this->request['header'] = $info['request_header'];
+        $this->request['header'] = LogSanitizer::headers((string)$info['request_header']);
         $this->request = array_reverse($this->request);
 
         $error = curl_error($curl);

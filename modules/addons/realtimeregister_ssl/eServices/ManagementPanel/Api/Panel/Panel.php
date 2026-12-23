@@ -48,6 +48,7 @@ class Panel
                 Capsule::raw("IF(server.type='plesk', server.password, hosting.password) AS password"),
                 'server.username AS serveruser',
                 'server.password AS serverpass',
+                'server.accesshash AS servertoken',
                 'server.port',
                 'server.secure',
             ]);
@@ -63,6 +64,7 @@ class Panel
                 'API_PORT' => $result->port,
                 'SERVER_USER' => $result->serveruser,
                 'SERVER_PASS' => decrypt($result->serverpass, $GLOBALS['cc_encryption_hash']),
+                'SERVER_TOKEN' => preg_replace('/\s+/', '', (string)$result->servertoken),
                 'API_PASSWORD' => decrypt($result->password, $GLOBALS['cc_encryption_hash']),
                 'verify_tls' => (new PanelTlsRepository())->shouldVerify((int)$result->server_id),
                 'platform' => $result->type,

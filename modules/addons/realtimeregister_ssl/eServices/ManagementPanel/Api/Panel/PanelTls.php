@@ -7,7 +7,6 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel;
 class PanelTls
 {
     private const DEFAULT_PORTS = [
-        'cpanel' => 2083,
         'directadmin' => 2222,
         'directadmin-extended' => 2222,
         'plesk' => 8443,
@@ -34,6 +33,15 @@ class PanelTls
         ];
     }
 
+    private static function getPort(object $server): int
+    {
+        if ($server->type === 'cpanel') {
+            return CpanelConnection::getWhmPort((int)$server->port);
+        }
+
+        return (int)$server->port ?: self::DEFAULT_PORTS[$server->type];
+    }
+
     /**
      * Only does the TLS handshake with a panel, no request and therefore no credentials are sent.
      *
@@ -44,7 +52,7 @@ class PanelTls
         $curl = curl_init();
         curl_setopt_array($curl, [
             CURLOPT_URL => 'https://' . ($server->hostname ?: $server->ipaddress),
-            CURLOPT_PORT => (int)$server->port ?: self::DEFAULT_PORTS[$server->type],
+            CURLOPT_PORT => self::getPort($server),
             CURLOPT_CONNECT_ONLY => true,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => 10,
