@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel;
 
+use AddonModule\RealtimeRegisterSsl\models\apiConfiguration\Repository as ApiConfiguration;
+use AddonModule\RealtimeRegisterSsl\models\panelTls\Repository as PanelTlsRepository;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
 class Panel
@@ -38,6 +40,7 @@ class Panel
             ->first([
                 'hosting.domain',
                 'hosting.domainstatus',
+                'server.id AS server_id',
                 'server.ipaddress',
                 'server.hostname',
                 'server.type',
@@ -45,12 +48,15 @@ class Panel
                 Capsule::raw("IF(server.type='plesk', server.password, hosting.password) AS password"),
                 'server.username AS serveruser',
                 'server.password AS serverpass',
+                'server.accesshash AS servertoken',
                 'server.port',
                 'server.secure',
             ]);
 
         if ($result) {
-            $protocol = $result->secure == 'on' ? 'https' : 'http';
+            // Credentials are only sent in clear text when using the test environment
+            $isTest = (bool)(new ApiConfiguration())->get()?->api_test;
+            $protocol = $result->secure == 'on' || !$isTest ? 'https' : 'http';
 
             return [
                 'API_URL' => sprintf("%s://%s", $protocol, $result->hostname ?: $result->ipaddress),
@@ -58,7 +64,9 @@ class Panel
                 'API_PORT' => $result->port,
                 'SERVER_USER' => $result->serveruser,
                 'SERVER_PASS' => decrypt($result->serverpass, $GLOBALS['cc_encryption_hash']),
+                'SERVER_TOKEN' => preg_replace('/\s+/', '', (string)$result->servertoken),
                 'API_PASSWORD' => decrypt($result->password, $GLOBALS['cc_encryption_hash']),
+                'verify_tls' => (new PanelTlsRepository())->shouldVerify((int)$result->server_id),
                 'platform' => $result->type,
                 'domain' => $result->domain,
                 'ip' => $result->ipaddress,

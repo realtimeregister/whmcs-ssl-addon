@@ -32,15 +32,6 @@ abstract class AbstractClient
         return "1.0";
     }
 
-    /**
-     * Check if ignore SSL verify is true of false
-     *
-     */
-    protected function ignoreSslVerify(): bool
-    {
-        return $this->args['ignore_ssl'] == 'on';
-    }
-
     protected function getAuth(): array
     {
         return [

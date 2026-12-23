@@ -7,6 +7,7 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Pla
 use AddonModule\RealtimeRegisterSsl\addonLibs\exceptions\DNSException;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Client;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Exceptions\FileException;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\PanelTls;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -61,6 +62,7 @@ class Plesk extends Client implements PlatformInterface
 
         curl_setopt($ch, CURLOPT_USERPWD, $this->params['API_USER'] . ":" . $this->params['API_PASSWORD']);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt_array($ch, PanelTls::curlOptions($this->params));
 
         $res = curl_exec($ch);
 
@@ -100,6 +102,7 @@ class Plesk extends Client implements PlatformInterface
         curl_setopt($ch, CURLOPT_USERPWD, $this->params['API_USER'] . ":" . $this->params['API_PASSWORD']);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "DELETE");
+        // Always verified, the opt-out is for the panel and this request goes to the default web port
 
         curl_exec($ch);
     }
@@ -126,8 +129,7 @@ class Plesk extends Client implements PlatformInterface
         curl_setopt($ch, CURLOPT_POSTFIELDS, [
             'myfile' => new \CURLFile($fileName),
         ]);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt_array($ch, PanelTls::curlOptions($this->params));
 
         $response = curl_exec($ch);
 
@@ -164,6 +166,7 @@ class Plesk extends Client implements PlatformInterface
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
             'file' => $location
         ]));
+        curl_setopt_array($ch, PanelTls::curlOptions($this->params));
         curl_exec($ch);
 
         $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -98,7 +98,7 @@ $_LANG['addonAA']['apiConfiguration']['item']['visible_renew_button']['descripti
 $_LANG['addonAA']['apiConfiguration']['item']['save_activity_logs']['label']                  = 'Activity log';
 $_LANG['addonAA']['apiConfiguration']['item']['save_activity_logs']['description']            = 'Save logs';
 
-$_LANG['addonAA']['apiConfiguration']['item']['api_test']['description'] = 'Enable for test environment';
+$_LANG['addonAA']['apiConfiguration']['item']['api_test']['description'] = 'Enable for test environment. This also allows connections to hosting panels over unencrypted http';
 $_LANG['addonAA']['apiConfiguration']['item']['api_test']['label'] = '';
 //
 $_LANG['addonAA']['apiConfiguration']['item']['tech_firstname']['label']                               = 'First Name';
@@ -350,3 +350,20 @@ $_LANG['addonAA']['orders']['messages']['Success'] = 'Success';
 
 $_LANG['haveCsr'] = 'I have a CSR which I want to use';
 $_LANG['createCsr'] = 'Help me create a CSR';
+
+$_LANG['addonAA']['pagesLabels']['label']['panelServers'] = 'Panel servers';
+$_LANG['addonAA']['panelServers']['header'] = 'Hosting panel connections';
+$_LANG['addonAA']['panelServers']['explanation'] = 'Verify the TLS certificate of a hosting panel before sending credentials and private keys to it. Only disable this for panels with a self-signed certificate. Checking a certificate does not log in to the panel or send any credentials.';
+$_LANG['addonAA']['panelServers']['unverifiedWarning'] = 'The TLS certificate of one or more hosting panels is not verified, so credentials and private keys can be intercepted.';
+$_LANG['addonAA']['panelServers']['noServers'] = 'There are no cPanel, DirectAdmin or Plesk servers configured in WHMCS.';
+$_LANG['addonAA']['panelServers']['noHostname'] = 'No hostname configured, verification usually fails on an IP address.';
+$_LANG['addonAA']['panelServers']['table']['name'] = 'Name';
+$_LANG['addonAA']['panelServers']['table']['type'] = 'Type';
+$_LANG['addonAA']['panelServers']['table']['host'] = 'Host';
+$_LANG['addonAA']['panelServers']['table']['verify'] = 'Verify certificate';
+$_LANG['addonAA']['panelServers']['button']['checkCertificate'] = 'Check certificate';
+$_LANG['addonAA']['panelServers']['button']['save'] = 'Save';
+$_LANG['addonAA']['panelServers']['messages']['serverNotFound'] = 'Server not found';
+$_LANG['addonAA']['panelServers']['messages']['checkSucceeded'] = 'The certificate is valid. Save to enable verification for this server.';
+$_LANG['addonAA']['panelServers']['messages']['checkFailed'] = 'The certificate could not be verified:';
+$_LANG['addonAA']['panelServers']['messages']['saved'] = 'Changes saved successfully';

@@ -4,6 +4,7 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Pla
 
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Client;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Exceptions\FileException;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\Client\LogSanitizer;
 use CURLFile;
 
 class Directadmin extends Client implements PlatformInterface
@@ -134,7 +135,7 @@ class Directadmin extends Client implements PlatformInterface
         $info = curl_getinfo($curl);
 
         $this->http_code = $info['http_code'];
-        $this->request['header'] = $info['request_header'];
+        $this->request['header'] = LogSanitizer::headers((string)$info['request_header']);
         $this->request = array_reverse($this->request);
         $error = curl_error($curl);
         curl_close($curl);
