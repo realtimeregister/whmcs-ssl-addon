@@ -297,6 +297,9 @@ class Addon extends AbstractMainDriver
                 }
             }
 
+            // After running the controller, so changes made by this request are included
+            $vars['hasUnverifiedPanels'] = (new models\panelTls\Repository())->hasUnverifiedServers();
+
             addonLibs\Smarty::I()->setTemplateDir(self::I()->getModuleTemplatesDir());
 
             $html = addonLibs\Smarty::I()->view('main', $vars);

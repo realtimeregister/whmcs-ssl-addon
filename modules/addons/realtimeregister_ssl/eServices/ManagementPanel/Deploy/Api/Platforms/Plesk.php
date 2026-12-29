@@ -6,7 +6,6 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Deploy\Api\P
 
 use AddonModule\RealtimeRegisterSsl\addonLibs\exceptions\DeployException;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Client\Client;
-use GuzzleHttp\Exception\GuzzleException;
 use SimpleXMLElement;
 
 class Plesk extends Client implements PlatformInterface
@@ -42,7 +41,6 @@ class Plesk extends Client implements PlatformInterface
      * @param $ca
      * @return string
      * @throws DeployException
-     * @throws GuzzleException
      */
     public function installCertificate($domain, $key, $crt, $csr = null, $ca = null): string
     {
@@ -84,7 +82,6 @@ class Plesk extends Client implements PlatformInterface
      * Replaces our own certificate when an earlier version of it is in the repository, otherwise adds it
      *
      * @throws DeployException
-     * @throws GuzzleException
      */
     private function storeCertificate(string $domain, string $name, array $content): void
     {
@@ -135,7 +132,6 @@ class Plesk extends Client implements PlatformInterface
     /**
      * @return string[]
      * @throws DeployException
-     * @throws GuzzleException
      */
     private function getCertificateNames(string $domain): array
     {
@@ -157,7 +153,6 @@ class Plesk extends Client implements PlatformInterface
 
     /**
      * @throws DeployException
-     * @throws GuzzleException
      */
     private function assignCertificate(string $siteId, string $name): void
     {

@@ -6,17 +6,16 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Pla
 
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Client;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Exceptions\FileException;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\CpanelConnection;
 
 class Cpanel extends Client implements PlatformInterface
 {
-    private int $port = 2083;
-
-    private array $uri = [
-        'save_file_content' => 'json-api/cpanel?cpanel_jsonapi_apiversion=2&cpanel_jsonapi_module=Fileman&cpanel_jsonapi_func=savefile',
-        'make_dir' => 'json-api/cpanel?cpanel_jsonapi_apiversion=2&cpanel_jsonapi_module=Fileman&cpanel_jsonapi_func=mkdir',
-        'search_list' => 'json-api/cpanel?cpanel_jsonapi_apiversion=2&cpanel_jsonapi_module=Fileman&cpanel_jsonapi_func=listfiles',
-        'get_file_content' => 'json-api/cpanel?cpanel_jsonapi_apiversion=3&cpanel_jsonapi_module=Fileman&cpanel_jsonapi_func=get_file_content',
-        'get_dir' => 'json-api/cpanel?cpanel_jsonapi_apiversion=2&cpanel_jsonapi_module=DomainLookup&cpanel_jsonapi_func=getdocroots',
+    private array $functions = [
+        'save_file_content' => [2, 'Fileman', 'savefile'],
+        'make_dir' => [2, 'Fileman', 'mkdir'],
+        'search_list' => [2, 'Fileman', 'listfiles'],
+        'get_file_content' => [3, 'Fileman', 'get_file_content'],
+        'get_dir' => [2, 'DomainLookup', 'getdocroots'],
     ];
 
     /**
@@ -28,8 +27,8 @@ class Cpanel extends Client implements PlatformInterface
     public function __construct(array $params)
     {
         $params['contentType'] = $this->contentType;
-        $params['API_PORT'] = $params['API_PORT'] ? $params['API_PORT'] : $this->port;
-        $params['API_URL'] = sprintf("%s/", $params['API_URL']);
+        $params['API_PORT'] = CpanelConnection::getPort($params);
+        $params['API_URL'] = CpanelConnection::getUrl($params) . '/';
         $params['debug'] = 'on';
         parent::__construct($params);
     }
@@ -49,7 +48,7 @@ class Cpanel extends Client implements PlatformInterface
         ];
 
         try {
-            $response = $this->url([$this->uri['save_file_content']], false, true)->request('POST', $args);
+            $response = $this->url([$this->getUri('save_file_content')], false, true)->request('POST', $args);
         } catch (FileException $ex) {
             if (strpos($ex->getMessage(), "The file “” does not exist") !== false) {
                 return $this->makeFileWithPath($file, $dir);
@@ -98,7 +97,7 @@ class Cpanel extends Client implements PlatformInterface
             'name' => $name
         ];
         try {
-            $response = $this->url([$this->uri['make_dir']], false, true)->request('POST', $args);
+            $response = $this->url([$this->getUri('make_dir')], false, true)->request('POST', $args);
         } catch (FileException $ex) {
             throw new FileException($ex->getMessage());
         }
@@ -123,7 +122,7 @@ class Cpanel extends Client implements PlatformInterface
         ];
 
         try {
-            $response = $this->url([$this->uri['get_file_content']], false, true)->request('POST', $args);
+            $response = $this->url([$this->getUri('get_file_content')], false, true)->request('POST', $args);
         } catch (FileException $ex) {
             throw new FileException($ex->getMessage());
         }
@@ -138,14 +137,16 @@ class Cpanel extends Client implements PlatformInterface
         return ['content' => $response->result->data->content];
     }
 
+    private function getUri(string $function): string
+    {
+        return CpanelConnection::getUri($this->params, ...$this->functions[$function]);
+    }
+
     protected function setAuth()
     {
         array_unshift(
             $this->options[CURLOPT_HTTPHEADER],
-            sprintf(
-                "Authorization: Basic %s",
-                base64_encode($this->params['API_USER'] . ":" . $this->params['API_PASSWORD'])
-            )
+            'Authorization: ' . CpanelConnection::getAuthorization($this->params)
         );
     }
 
@@ -157,6 +158,13 @@ class Cpanel extends Client implements PlatformInterface
     protected function parseResponse($response)
     {
         $result = json_decode($response);
+        if (!is_object($result)) {
+            // For example the login page
+            throw new FileException('Unexpected response from cPanel');
+        }
+        if (isset($result->metadata->result) && !$result->metadata->result) {
+            throw new FileException($result->metadata->reason ?? 'WHM returned an error');
+        }
         if (isset($result->cpanelresult) && isset($result->cpanelresult->error)) {
             if (isset($result->cpanelresult->data->reason)) {
                 throw new FileException($result->cpanelresult->data->reason);
@@ -170,7 +178,7 @@ class Cpanel extends Client implements PlatformInterface
 
     private function getMainDir(): string
     {
-        $response = $this->url([$this->uri['get_dir']], false, true)->request();
+        $response = $this->url([$this->getUri('get_dir')], false, true)->request();
 
         foreach ($response->cpanelresult->data as $result) {
             if ($result->domain === $this->params['domain']) {

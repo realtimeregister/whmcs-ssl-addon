@@ -4,16 +4,13 @@ namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Dns\Plat
 
 use AddonModule\RealtimeRegisterSsl\addonLibs\exceptions\DNSException;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Dns\Client;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\CpanelConnection;
 
 class Cpanel extends Client implements PlatformInterface
 {
-    private int $port = 2083;
-
-    private array $uri = [
-        'ADD_ZONE_RECORD' => 'json-api/cpanel?cpanel_jsonapi_apiversion=2' .
-            '&cpanel_jsonapi_module=ZoneEdit&cpanel_jsonapi_func=add_zone_record',
-        'GET_ZONE_RECORDS' => 'json-api/cpanel?cpanel_jsonapi_apiversion=2' .
-            '&cpanel_jsonapi_module=ZoneEdit&cpanel_jsonapi_func=fetchzone',
+    private array $functions = [
+        'ADD_ZONE_RECORD' => [2, 'ZoneEdit', 'add_zone_record'],
+        'GET_ZONE_RECORDS' => [2, 'ZoneEdit', 'fetchzone'],
     ];
 
     private string $contentType = "Content-Type: application/x-www-form-urlencoded";
@@ -21,8 +18,8 @@ class Cpanel extends Client implements PlatformInterface
     public function __construct(array $params)
     {
         $params['contentType'] = $this->contentType;
-        $params['API_PORT'] = $params['API_PORT'] ?: $this->port;
-        $params['API_URL'] = sprintf("%s/", $params['API_URL']);
+        $params['API_PORT'] = CpanelConnection::getPort($params);
+        $params['API_URL'] = CpanelConnection::getUrl($params) . '/';
         $params['debug'] = 'on';
         parent::__construct($params);
     }
@@ -54,7 +51,7 @@ class Cpanel extends Client implements PlatformInterface
         }
 
         try {
-            $response = $this->url([$this->uri['ADD_ZONE_RECORD']], false, true)->request('POST', $args);
+            $response = $this->url([$this->getUri('ADD_ZONE_RECORD')], false, true)->request('POST', $args);
         } catch (DNSException $ex) {
             throw new DNSException($ex->getMessage());
         }
@@ -75,7 +72,7 @@ class Cpanel extends Client implements PlatformInterface
         ];
 
         try {
-            $response = $this->url([$this->uri['GET_ZONE_RECORDS']], false, true)->request('POST', $args);
+            $response = $this->url([$this->getUri('GET_ZONE_RECORDS')], false, true)->request('POST', $args);
         } catch (DNSException $ex) {
             throw new DNSException($ex->getMessage());
         }
@@ -95,14 +92,16 @@ class Cpanel extends Client implements PlatformInterface
         return $records;
     }
 
+    private function getUri(string $function): string
+    {
+        return CpanelConnection::getUri($this->params, ...$this->functions[$function]);
+    }
+
     protected function setAuth()
     {
         array_unshift(
             $this->options[CURLOPT_HTTPHEADER],
-            sprintf(
-                "Authorization: Basic %s",
-                base64_encode($this->params['API_USER'] . ":" . $this->params['API_PASSWORD'])
-            )
+            'Authorization: ' . CpanelConnection::getAuthorization($this->params)
         );
     }
 
@@ -112,6 +111,13 @@ class Cpanel extends Client implements PlatformInterface
     protected function parseResponse(string $response)
     {
         $result = json_decode($response);
+        if (!is_object($result)) {
+            // For example the login page
+            throw new DNSException('Unexpected response from cPanel');
+        }
+        if (isset($result->metadata->result) && !$result->metadata->result) {
+            throw new DNSException($result->metadata->reason ?? 'WHM returned an error');
+        }
         if (isset($result->cpanelresult, $result->cpanelresult->error)) {
             if (isset($result->cpanelresult->data->reason)) {
                 throw new DNSException($result->cpanelresult->data->reason);

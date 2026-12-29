@@ -22,6 +22,7 @@ use AddonModule\RealtimeRegisterSsl\eServices\provisioning\ConfigOptions;
 use AddonModule\RealtimeRegisterSsl\models\apiConfiguration\Repository as APIConfigurationRepo;
 use AddonModule\RealtimeRegisterSsl\models\logs\Repository as LogsRepo;
 use AddonModule\RealtimeRegisterSsl\models\orders\Repository as OrdersRepo;
+use AddonModule\RealtimeRegisterSsl\models\panelTls\Repository as PanelTlsRepo;
 use AddonModule\RealtimeRegisterSsl\models\productPrice\ProductPrice;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
@@ -79,7 +80,7 @@ class Configuration extends AbstractConfiguration
      * Module version
      * @var string
      */
-    public const VERSION = '2.3.1';
+    public const VERSION = '2.4.0';
     public $tablePrefix = '';
     public $modelRegister = [];
 
@@ -360,6 +361,7 @@ class Configuration extends AbstractConfiguration
             'orders' => ['icon' => 'fa fa-shopping-cart'],
             'logs' => ['icon' => 'fa fa-list'],
             'crons' => ['icon' => 'fa fa-refresh'],
+            'panelServers' => ['icon' => 'fa fa-lock'],
         ];
     }
 
@@ -412,6 +414,9 @@ class Configuration extends AbstractConfiguration
      */
     public function activate(): void
     {
+        // Tables are normally kept on deactivation, so this can be an existing installation
+        $isReactivation = Capsule::schema()->hasTable((new APIConfigurationRepo())->tableName);
+        (new PanelTlsRepo())->createTable($isReactivation);
         (new APIConfigurationRepo())->createApiConfigurationTable();
         ProductPrice::createApiProductsPricesTable();
         (new LogsRepo())->createLogsTable();
@@ -439,6 +444,7 @@ class Configuration extends AbstractConfiguration
             ProductPrice::dropApiProductsPricesTable();
             (new LogsRepo())->dropLogsTable();
             (new OrdersRepo())->dropOrdersTable();
+            (new PanelTlsRepo())->dropTable();
             (new KeyToIdMapping())->dropTable();
             Products::getInstance()::dropTable();
             EmailTemplateService::deleteConfigurationTemplate();
@@ -455,6 +461,7 @@ class Configuration extends AbstractConfiguration
      */
     public function upgrade(array $vars = []): void
     {
+        (new PanelTlsRepo())->createTable(true);
         EmailTemplateService::updateConfigurationTemplate();
         EmailTemplateService::updateRenewalTemplate();
         EmailTemplateService::updateReissueTemplate();

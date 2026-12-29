@@ -6,14 +6,15 @@ class Debug
 {
     public function __construct($method, $type, $headers, $response, $options)
     {
+        $requestHeaders = LogSanitizer::headers($this->debugLogRequest($headers));
         $requestInfo = <<<REQUESTINFO
         $method {$type}
-        {$this->debugLogRequest($headers)}
+        {$requestHeaders}
         
         $options
         REQUESTINFO;
 
-        $responseBody = (string) $response->getBody();
+        $responseBody = LogSanitizer::privateKeys((string) $response->getBody());
         $responseInfo = <<<RESPONSEINFO
         HTTP/{$response->getProtocolVersion()} {$response->getStatusCode()} {$response->getReasonPhrase()}
         

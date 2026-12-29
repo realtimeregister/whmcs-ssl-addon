@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File;
 
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\File\Exceptions\FileException;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\Client\LogSanitizer;
+use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Api\Panel\PanelTls;
 
 class Client
 {
@@ -56,8 +58,6 @@ class Client
         $this->options = [
             CURLOPT_URL => $this->url,
             CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_USERAGENT => $this->ua,
             CURLOPT_HEADER => true,
@@ -65,7 +65,7 @@ class Client
             CURLOPT_HTTPHEADER => [
                 $content ?: $this->params['contentType'],
             ],
-        ];
+        ] + PanelTls::curlOptions($this->params);
 
         $this->setAuth();
 
@@ -117,7 +117,7 @@ class Client
         $info = curl_getinfo($curl);
 
         $this->http_code = $info['http_code'];
-        $this->request['header'] = $info['request_header'];
+        $this->request['header'] = LogSanitizer::headers((string)$info['request_header']);
         $this->request = array_reverse($this->request);
         $error = curl_error($curl);
         curl_close($curl);

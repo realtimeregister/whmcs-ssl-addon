@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Deploy\Api\Platforms;
 
-use GuzzleHttp\Exception\GuzzleException;
 use AddonModule\RealtimeRegisterSsl\eServices\ManagementPanel\Client\Client;
 use AddonModule\RealtimeRegisterSsl\addonLibs\exceptions\DeployException;
 use http\Message\Parser;
@@ -35,7 +34,7 @@ class Directadmin extends Client implements PlatformInterface
 
     /**
      * @return string
-     * @throws GuzzleException
+     * @throws DeployException
      */
     public function installCertificate(string $domain, string $key, string $crt, string $csr = null, string $ca = null): string
     {
@@ -45,9 +44,9 @@ class Directadmin extends Client implements PlatformInterface
             'type' => "paste",
             'certificate' => $crt . "\r\n" . $key . "\r\n"
         ];
-        $url = $this->uri['CMD_API_SSL'] . "?" . http_build_query($argv);
 
-        $this->request($this->url($url), 'POST');
+        // In the body, as urls end up in access logs and error messages
+        $this->request($this->url($this->uri['CMD_API_SSL']), 'POST', ['form_params' => $argv]);
 
         if ($ca) {
             return $this->installCaBundle($this->normalizeDomain($domain), $ca);
@@ -57,7 +56,7 @@ class Directadmin extends Client implements PlatformInterface
     }
 
     /**
-     * @throws GuzzleException
+     * @throws DeployException
      */
     private function installCaBundle(string $domain, string $ca) : string {
         $argv = [
@@ -67,8 +66,7 @@ class Directadmin extends Client implements PlatformInterface
             'active' => "yes",
             'cacert' => $ca
         ];
-        $url = $this->uri['CMD_API_SSL'] . "?" . http_build_query($argv);
-        $this->request($this->url($url), 'POST');
+        $this->request($this->url($this->uri['CMD_API_SSL']), 'POST', ['form_params' => $argv]);
 
         return "Success";
     }
@@ -87,6 +85,23 @@ class Directadmin extends Client implements PlatformInterface
             . ':'
             . $this->args['API_PORT']
             . '/';
+    }
+
+    protected function getErrorReason(string $body): ?string
+    {
+        $error = json_decode($body, true);
+        if (!is_array($error)) {
+            parse_str($body, $error);
+        }
+
+        $reasons = [];
+        foreach (['text', 'details', 'message', 'reason'] as $field) {
+            if (!empty($error[$field]) && is_string($error[$field])) {
+                $reasons[] = trim($error[$field]);
+            }
+        }
+
+        return $reasons ? implode(' - ', $reasons) : null;
     }
 
     /**

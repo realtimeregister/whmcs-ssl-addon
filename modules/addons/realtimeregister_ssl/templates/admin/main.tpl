@@ -160,7 +160,15 @@
         </div>
         <div class="clearfix"></div>              
         <div class="page-container">
-            <div class="row-fluid" id="AddonAlerts">
+            {if $hasUnverifiedPanels}
+                <div class="note note-warning">
+                    <p>
+                        {$ADDONLANG->T('panelServers', 'unverifiedWarning')}
+                        <a href="{$menu.panelServers.url}">{$ADDONLANG->T('pagesLabels', 'label', 'panelServers')}</a>
+                    </p>
+                </div>
+            {/if}
+            <div class="row-fluid" id="AddonAlerts" style="overflow-wrap: anywhere;">
                 {if $error}
                     <div class="note note-danger">
                         <button type="button" class="close" data-dismiss="alert"><span aria-hidden="true">&times;</span><span class="sr-only"></span></button>
